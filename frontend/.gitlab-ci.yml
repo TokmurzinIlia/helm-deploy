@@ -39,6 +39,7 @@ deploy:
     - cp ./frontend/values.yaml ./frontend/values.yaml.template
     - envsubst < ./frontend/values.yaml.template > ./frontend/values.yaml
   script:
+    - helm template frontend
     - helm upgrade --install frontend ./frontend
 
   after_script:
