@@ -18,12 +18,12 @@ resources:
     memory: "2056Mi"
   requests:
     cpu: "50m"
-    memory: "256Mi"
+    memory: "128Mi"
 
 livenessProbe:
   path: /health
   port: 8081
-  initialDelaySeconds: 30
+  initialDelaySeconds: 15
   periodSeconds: 30
   timeoutSeconds: 2
   failureThreshold: 6
