@@ -2,7 +2,7 @@ imageRegistry: ${CI_REGISTRY_IMAGE}
 imagePullSecrets:
   name: docker-config-secret
 image:
-  repository: "sausage-frontend"
+  repository: "momo-frontend"
   tag: "${VERSION}"
   pullPolicy: IfNotPresent
 
