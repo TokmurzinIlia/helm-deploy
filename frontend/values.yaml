@@ -4,7 +4,7 @@ imagePullSecrets:
 image:
   repository: "momo-frontend"
   tag: "${VERSION}"
-  pullPolicy: IfNotPresent
+  pullPolicy: "IfNotPresent"
 
 containerPort: 8080
 

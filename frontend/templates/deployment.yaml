@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
     app.kubernetes.io/component: {{ .Chart.Name }}
-    app.kubernetes.io/part-of: sausage-store
+    app.kubernetes.io/part-of: momo-store
 spec:
   replicas: {{ .Values.replicas }}  # Количество реплик
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}  # Сохраняем 12 предыдущих ревизий
@@ -26,9 +26,9 @@ spec:
         - name: {{ .Chart.Name }}
           image: {{ .Values.imageRegistry}}/{{ .Values.image.repository }}:{{ .Values.image.tag }}  # Образ из GitLab Registry
           env:
-              name: {{ .Values.env.name }}
-              values: {{ .Values.env.values }}
-          imagePullPolicy: {{ .Values.image.imagePullPolicy }}
+          - name: {{ .Values.env.name }}
+            value: {{ .Values.env.values }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           resources:
             limits:
               cpu: {{ .Values.resources.limits.cpu }}
