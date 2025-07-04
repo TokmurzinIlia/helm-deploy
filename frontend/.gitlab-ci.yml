@@ -26,7 +26,7 @@ deploy:
     - vault operator unseal $UNSEAL_KEY_2
     - vault operator unseal $UNSEAL_KEY_3
     # Получаем секреты из Vault
-    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=momo-store jwt=$CI_JOB_JWT)"
+    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=helm-deploy jwt=$CI_JOB_JWT)"
     - mkdir -p ~/.kube
     - vault kv get -field=kubeconfig secret/momo-store | base64 -d > ~/.kube/config
     - export DOCKERCONFIGJSON=$(vault kv get -field=dockerconfigjson secret/momo-store)
