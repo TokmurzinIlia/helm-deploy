@@ -5,6 +5,7 @@ deploy:
   stage: deploy
   image: alpine:3.18
   when: manual
+  allow_failure: true
   before_script:
     # Установка необходимых пакетов
     - apk add --no-cache curl jq gettext
