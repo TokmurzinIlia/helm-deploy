@@ -36,11 +36,12 @@ deploy:
     - export VAULT_TOKEN=$(echo -n "$VAULT_TOKEN" | base64 -w 0)
     - export DOCKERCONFIGJSON=$DOCKERCONFIGJSON
     - export uri="\$uri"
+    - export VERSION=$VERSION
+    - export CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
     - cp ./frontend/values.yaml ./frontend/values.yaml.template
     - envsubst < ./frontend/values.yaml.template > ./frontend/values.yaml
   script:
-    - helm template frontend
-    - helm upgrade --install frontend ./frontend
+    - helm upgrade --install frontend ./frontend -n default
 
   after_script:
     - rm -f ~/.kube/config
