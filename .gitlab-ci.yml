@@ -7,3 +7,11 @@ frontend:
     include:
       - "/frontend/.gitlab-ci.yml"
     strategy: depend
+
+
+backend:
+  stage: module-pipelines
+  trigger:
+    include:
+      - "/backend/.gitlab-ci.yml"
+    strategy: depend
