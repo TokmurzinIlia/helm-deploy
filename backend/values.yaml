@@ -1,0 +1,49 @@
+imageRegistry: ${CI_REGISTRY_IMAGE}
+imagePullSecrets:
+  name: docker-config-secret
+image:
+  repository: "momo-backend"
+  tag: "${VERSION}"
+  pullPolicy: IfNotPresent
+
+containerPort: 8081
+
+replicas: "1"
+
+revisionHistoryLimit: "2"
+
+resources:
+  limits:
+    cpu: "1"
+    memory: "2056Mi"
+  requests:
+    cpu: "50m"
+    memory: "128Mi"
+
+livenessProbe:
+  path: /actuator/health
+  port: 8081
+  initialDelaySeconds: 15
+  periodSeconds: 30
+  timeoutSeconds: 2
+  failureThreshold: 6
+
+logging:
+  logPath: "/var/log/sausage-store"
+  reportPath: "/var/log/sausage-store/reports"
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 20%         # Максимальное превышение количества подов
+    maxUnavailable: "1"      # Максимальное число недоступных подов
+
+service:
+  type: ClusterIP
+  ports:
+    port: 8081
+    protocol: "TCP"
+    targetPort: 8081
+
+secrets:
+  vaultToken: ${VAULT_TOKEN}
