@@ -41,7 +41,7 @@ deploy:
     - cp ./frontend/values.yaml ./frontend/values.yaml.template
     - envsubst < ./frontend/values.yaml.template > ./frontend/values.yaml
   script:
-    - helm upgrade --install frontend ./frontend -n default
+    - helm upgrade --install frontend ./frontend -n default --history-max 3
 
   after_script:
     - rm -f ~/.kube/config

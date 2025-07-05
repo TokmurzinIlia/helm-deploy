@@ -40,7 +40,7 @@ deploy:
     - cp ./backend/values.yaml ./backend/values.yaml.template
     - envsubst < ./backend/values.yaml.template > ./backend/values.yaml
   script:
-    - helm upgrade --install backend ./backend -n default
+    - helm upgrade --install backend ./backend -n default --history-max 3
 
   after_script:
       - rm -f ~/.kube/config
