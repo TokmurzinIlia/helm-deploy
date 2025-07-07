@@ -51,5 +51,5 @@ secrets:
 
 prometheus:
   path: "/actuator/prometheus"
-  port: "8081"
-  scrape: "true"
+  port: 8081
+  scrape: true
