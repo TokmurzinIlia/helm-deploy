@@ -1,6 +1,6 @@
 imageRegistry: "gitlab.praktikum-services.ru:5050/std-037-26/momo-store"
 imagePullSecrets:
-  name: docker-config-secret-{{ .Release.Name }}
+  name: docker-config-secret-backend
 image:
   repository: "momo-backend"
   tag: "${VERSION}"
