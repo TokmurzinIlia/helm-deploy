@@ -50,6 +50,6 @@ secrets:
   dockerconfigjson: ${DOCKERCONFIGJSON}
 
 prometheus:
-  path: /actuator/prometheus
+  path: "/actuator/prometheus"
   port: "8081"
   scrape: "true"
