@@ -18,9 +18,9 @@ spec:
   template:
     metadata:
       annotations:
-        prometheus.io/path: {{ .Values.prometheus.path }}
-        prometheus.io/port: {{ .Values.prometheus.port }}
-        prometheus.io/scrape: {{ .Values.prometheus.scrape }}
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
       labels:
         app: {{ .Chart.Name }}
     spec:
