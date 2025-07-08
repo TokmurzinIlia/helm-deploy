@@ -40,6 +40,9 @@ deploy:
     - cp ./backend/values.yaml ./backend/values.yaml.template
     - envsubst < ./backend/values.yaml.template > ./backend/values.yaml
   script:
+    - helm dependency update ./backend
+    - helm package ./backend
+    - curl -v -u "$NEXUS_USER:$NEXUS_PASSWORD" --upload-file ${CI_PROJECT_DIR}/backend-0.1.0.tgz $NEXUS_HELM_REPO_BACK
     - helm upgrade --install backend ./backend -n default --history-max 3
 
   after_script:
