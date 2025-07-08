@@ -41,6 +41,9 @@ deploy:
     - cp ./frontend/values.yaml ./frontend/values.yaml.template
     - envsubst < ./frontend/values.yaml.template > ./frontend/values.yaml
   script:
+    - helm dependency update ./frontend
+    - helm package ./frontend
+    - curl -v -u "$NEXUS_USER:$NEXUS_PASSWORD" --upload-file ${CI_PROJECT_DIR}/frontend-0.1.0.tgz $NEXUS_HELM_REPO_FRONT
     - helm upgrade --install frontend ./frontend -n default --history-max 3
 
   after_script:
