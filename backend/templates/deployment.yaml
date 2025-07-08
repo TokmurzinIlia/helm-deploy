@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name:  {{ .Chart.Name }}-deployment
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  replicas: {{ .Values.replicas}}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit}}  # Сохраняем 2 предыдущих ревизий
+  strategy:
+    type: {{ .Values.strategy.type}}
+    rollingUpdate:
+      maxSurge: {{ .Values.strategy.rollingUpdate.maxSurge}}       # Максимальное превышение количества подов
+      maxUnavailable: {{ .Values.strategy.rollingUpdate.maxUnavailable}}      # Максимальное число недоступных подов
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          envFrom:
+            - configMapRef:
+                name: "{{ .Chart.Name }}-config"  # Должно совпадать с именем вашего ConfigMap
+            - secretRef:
+                name: "{{ .Chart.Name }}-secrets"
+          image: {{ .Values.imageRegistry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.pullPolicy }}  # Политика загрузки образа
+          resources:
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+          ports:
+            - name: {{ .Chart.Name }}
+              containerPort: {{ .Values.containerPort }}  # Порт контейнера
+          livenessProbe:  # Проверка работоспособности
+            httpGet:
+              path: {{ .Values.livenessProbe.path }}
+              port: {{ .Values.livenessProbe.port }}
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}  # Ожидание перед первой проверкой
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}  # Периодичность проверок
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}  # Таймаут проверки
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}  # Количество неудачных попыток перед перезапуском
+      imagePullSecrets:  # Секрет для доступа к registry GitLab
+        - name: {{ .Values.imagePullSecrets.name }}

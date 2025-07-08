@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}-deployment
+  labels:
+    app: {{ .Chart.Name }}
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: "{{ .Chart.AppVersion }}"
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    app.kubernetes.io/component: {{ .Chart.Name }}
+    app.kubernetes.io/part-of: momo-store
+spec:
+  replicas: {{ .Values.replicas }}  # Количество реплик
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}  # Сохраняем 12 предыдущих ревизий
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: {{ .Values.imageRegistry}}/{{ .Values.image.repository }}:{{ .Values.image.tag }}  # Образ из GitLab Registry
+          env:
+          - name: {{ .Values.env.name }}
+            value: {{ .Values.env.values }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          resources:
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+          ports:
+            - containerPort: {{ .Values.containerPort }}  # Порт, на котором работает Nginx
+          volumeMounts:
+            - name: {{ .Chart.Name }}-nginx-config  # Монтируем конфиг Nginx из ConfigMap
+              mountPath: {{ .Values.volumeMounts.mountPath }}
+              subPath: {{ .Values.volumeMounts.subPath }}
+      volumes:
+        - name: {{ .Chart.Name }}-nginx-config
+          configMap:
+            name: {{ .Chart.Name }}-nginx-config  # ConfigMap с конфигом Nginx
+      imagePullSecrets:
+          - name: {{ .Values.imagePullSecrets.name }} # Секрет для доступа к GitLab Registry

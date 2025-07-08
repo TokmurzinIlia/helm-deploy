@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-config
+data:
+  LOG_PATH: {{ .Values.logging.logPath}}
+  REPORT_PATH: {{ .Values.logging.reportPath}}

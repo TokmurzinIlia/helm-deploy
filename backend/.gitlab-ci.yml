@@ -1,0 +1,49 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  image: alpine:3.18
+  when: manual
+  before_script:
+    # Установка необходимых пакетов
+    - apk add --no-cache curl jq gettext
+    # Установка kubectl
+    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    # Установка Vault
+    - apk add --no-cache vault
+    - kubectl version --client
+    - vault version
+    # Установка HELM
+    - curl -fsSL -o helm.tar.gz "https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz"
+    - tar -xzf helm.tar.gz
+    - mv linux-amd64/helm /usr/local/bin/
+    - rm -rf linux-amd64 helm.tar.gz
+    - helm version
+    # Распечатываем Vault
+    - vault operator unseal $UNSEAL_KEY_1
+    - vault operator unseal $UNSEAL_KEY_2
+    - vault operator unseal $UNSEAL_KEY_3
+    # Получаем секреты из Vault
+    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=helm-deploy jwt=$CI_JOB_JWT)"
+    - mkdir -p ~/.kube
+    - vault kv get -field=kubeconfig secret/momo-store | base64 -d > ~/.kube/config
+    - export DOCKERCONFIGJSON=$(vault kv get -field=dockerconfigjson secret/momo-store)
+
+    # Передаем VAULT_TOKEN и DOCKERCONFIGJSON в секреты
+
+    - export VAULT_TOKEN=$(echo -n "$VAULT_TOKEN" | base64 -w 0)
+    - export DOCKERCONFIGJSON=$DOCKERCONFIGJSON
+    - export VERSION=$VERSION
+    - export CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
+    - cp ./backend/values.yaml ./backend/values.yaml.template
+    - envsubst < ./backend/values.yaml.template > ./backend/values.yaml
+  script:
+    - helm dependency update ./backend
+    - helm package ./backend
+    - curl -v -u "$NEXUS_USER:$NEXUS_PASSWORD" --upload-file ${CI_PROJECT_DIR}/backend-0.1.0.tgz $NEXUS_HELM_REPO_BACK
+    - helm upgrade --install backend ./backend -n default --history-max 3
+
+  after_script:
+      - rm -f ~/.kube/config
